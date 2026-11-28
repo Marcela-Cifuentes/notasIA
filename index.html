@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consulta de notas · Inteligencia Artificial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --tinta:#14213d; --papel:#f6f3ec; --carta:#ffffff; --rojo:#b3261e; --rojo-s:#f9e3e1;
+    --verde:#2f6f4e; --verde-s:#e2f0e8; --ambar:#9a6400; --ambar-s:#fbf0d9; --gris:#6b7280; --linea:#e6e0d4;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Inter,system-ui,sans-serif;background:var(--papel);color:var(--tinta);min-height:100vh;
+       background-image:radial-gradient(circle at 10% 0%,#efe7d6 0,transparent 40%),radial-gradient(circle at 100% 100%,#ece4f1 0,transparent 35%)}
+  .wrap{max-width:760px;margin:0 auto;padding:48px 20px 80px}
+  header .sello{display:inline-block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--rojo);
+       border:1px solid var(--rojo);padding:4px 10px;border-radius:999px;margin-bottom:18px}
+  h1{font-family:Fraunces,Georgia,serif;font-size:clamp(30px,6vw,46px);line-height:1.05;letter-spacing:-.01em}
+  header p{color:var(--gris);margin-top:12px;font-size:16px;max-width:520px}
+  form{display:flex;gap:10px;margin-top:30px;flex-wrap:wrap}
+  input{flex:1 1 240px;font:inherit;font-size:18px;padding:15px 18px;border:2px solid var(--linea);border-radius:14px;background:var(--carta);
+        outline:none;transition:border-color .2s, box-shadow .2s;letter-spacing:.04em}
+  input:focus{border-color:var(--tinta);box-shadow:0 0 0 4px rgba(20,33,61,.08)}
+  button{font:inherit;font-weight:600;font-size:16px;padding:15px 26px;border:0;border-radius:14px;background:var(--tinta);color:#fff;cursor:pointer;
+         transition:transform .15s, background .2s}
+  button:hover{background:#22325a} button:active{transform:scale(.97)} button:disabled{opacity:.6;cursor:wait}
+  .msg{margin-top:18px;padding:14px 16px;border-radius:12px;background:var(--ambar-s);color:var(--ambar);display:none}
+  .hola{margin-top:44px;display:none}
+  .hola h2{font-family:Fraunces,Georgia,serif;font-size:28px}
+  .hola .curso{color:var(--gris);font-size:14px;margin-top:4px}
+  .final{margin-top:22px;background:var(--tinta);color:#fff;border-radius:20px;padding:22px 24px;display:none;align-items:center;gap:20px}
+  .final .num{font-family:Fraunces,Georgia,serif;font-size:56px;line-height:1}
+  .final .txt small{opacity:.7;text-transform:uppercase;letter-spacing:.12em;font-size:11px}
+  .final .txt p{margin-top:6px;font-size:15px;opacity:.95}
+  .lista{margin-top:22px;display:grid;gap:14px}
+  .card{background:var(--carta);border:1px solid var(--linea);border-radius:18px;padding:18px 20px;display:grid;grid-template-columns:1fr auto;gap:6px 18px;
+        opacity:0;transform:translateY(14px);animation:sube .5s cubic-bezier(.2,.7,.2,1) forwards}
+  .card h3{font-size:16px;font-weight:600}
+  .card p{grid-column:1/-1;color:#374151;font-size:15px;line-height:1.55}
+  .pill{grid-row:1;grid-column:2;font-family:Fraunces,Georgia,serif;font-weight:700;font-size:22px;padding:4px 14px;border-radius:12px;align-self:start}
+  .alta{background:var(--verde-s);color:var(--verde)} .media{background:var(--ambar-s);color:var(--ambar)} .baja{background:var(--rojo-s);color:var(--rojo)}
+  .barra{grid-column:1/-1;height:6px;background:#f0ece3;border-radius:6px;overflow:hidden;margin:4px 0 6px}
+  .barra i{display:block;height:100%;width:0;border-radius:6px;transition:width 1s cubic-bezier(.2,.7,.2,1)}
+  .alta+.barra i,.barra.alta i{background:var(--verde)} .barra.media i{background:var(--ambar)} .barra.baja i{background:var(--rojo)}
+  @keyframes sube{to{opacity:1;transform:none}}
+  .pie{margin-top:40px;font-size:13px;color:var(--gris);line-height:1.6}
+  .otra{margin-top:24px;background:none;color:var(--tinta);border:2px solid var(--tinta);display:none}
+  .otra:hover{background:var(--tinta);color:#fff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="sello">Unilibre · Ingeniería de Sistemas</span>
+    <h1>¿Cómo te fue en Inteligencia Artificial?</h1>
+    <p>Escribe tu número de cédula y mira tus notas del tercer corte, con el comentario de cada actividad.</p>
+  </header>
+
+  <form id="f">
+    <input id="ced" inputmode="numeric" autocomplete="off" placeholder="Número de cédula" aria-label="Número de cédula" required>
+    <button id="b" type="submit">Ver mis notas</button>
+  </form>
+  <div class="msg" id="msg"></div>
+
+  <section class="hola" id="hola">
+    <h2 id="nom"></h2>
+    <div class="curso" id="curso"></div>
+    <div class="final" id="final"><div class="num" id="fnum"></div><div class="txt"><small>Nota final del corte</small><p id="fcom"></p></div></div>
+    <div class="lista" id="lista"></div>
+    <button class="otra" id="otra" type="button">Consultar otra cédula</button>
+  </section>
+
+  <p class="pie">Si ves algo que no cuadra o entregaste por otro medio, escríbele a la profesora por el aula virtual. Esta página solo muestra tus notas cuando pones tu cédula.</p>
+</div>
+
+<script>
+  // Pega aquí la URL de la aplicación web de Apps Script (termina en /exec)
+  const API = 'PEGA_AQUI_LA_URL_DE_APPS_SCRIPT';
+
+  const $ = id => document.getElementById(id);
+  const nivel = n => n >= 4 ? 'alta' : n >= 3 ? 'media' : 'baja';
+  const fmt = n => n === null || n === undefined ? '—' : Number(n).toFixed(1);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+  function aviso(t){ const m=$('msg'); m.textContent=t; m.style.display=t?'block':'none'; }
+
+  $('f').addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const ced = $('ced').value.replace(/\D/g,'');
+    aviso(''); $('hola').style.display='none';
+    if (ced.length < 5) return aviso('Escribe tu número de cédula completo, sin puntos.');
+    $('b').disabled = true; $('b').textContent = 'Buscando…';
+    try {
+      const r = await fetch(API + '?cedula=' + encodeURIComponent(ced));
+      const d = await r.json();
+      if (!d.ok) return aviso(d.msg);
+      pintar(d);
+    } catch (e) {
+      aviso('No pudimos conectarnos en este momento. Intenta de nuevo en un rato.');
+    } finally {
+      $('b').disabled = false; $('b').textContent = 'Ver mis notas';
+    }
+  });
+
+  function pintar(d){
+    const primer = d.nombre.split(' ').slice(2,3)[0] || d.nombre;
+    $('nom').textContent = 'Hola, ' + primer;
+    $('curso').textContent = d.nombre + ' · ' + d.curso;
+    if (d.final && d.final.nota !== null) {
+      $('fnum').textContent = fmt(d.final.nota);
+      $('fcom').textContent = d.final.comentario || 'Esta es tu nota final del tercer corte.';
+      $('final').style.display = 'flex';
+    } else $('final').style.display = 'none';
+    $('lista').innerHTML = d.actividades.map((a,i) => {
+      const n = a.nota ?? 0, c = nivel(n);
+      return `<article class="card" style="animation-delay:${i*90}ms">
+        <h3>${esc(a.actividad)}</h3><span class="pill ${c}">${fmt(a.nota)}</span>
+        <div class="barra ${c}"><i data-w="${Math.max(0,Math.min(100,n*20))}"></i></div>
+        <p>${esc(a.retro)}</p></article>`;
+    }).join('');
+    $('hola').style.display = 'block'; $('otra').style.display = 'inline-block';
+    requestAnimationFrame(() => setTimeout(() =>
+      document.querySelectorAll('.barra i').forEach(b => b.style.width = b.dataset.w + '%'), 150));
+    $('hola').scrollIntoView({behavior:'smooth', block:'start'});
+  }
+
+  $('otra').addEventListener('click', () => {
+    $('hola').style.display='none'; $('ced').value=''; $('ced').focus(); window.scrollTo({top:0,behavior:'smooth'});
+  });
+</script>
+</body>
+</html>
